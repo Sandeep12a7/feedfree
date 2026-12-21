@@ -3,8 +3,7 @@
 (function (root) {
   const FEEDFREE_CONFIG = {
     // Where problem reports go (Settings → "Something looks broken?")
-    SUPPORT_EMAIL: "vaskurisandeep@gmail.com",
-    WEBSITE: "https://sandeep12a7.github.io/feedfree/"
+    SUPPORT_EMAIL: "vaskurisandeep@gmail.com"
   };
   root.FEEDFREE_CONFIG = FEEDFREE_CONFIG;
   if (typeof module !== "undefined") module.exports = FEEDFREE_CONFIG;
