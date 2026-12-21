@@ -1,0 +1,63 @@
+<!doctype html>
+<!--
+  Shows the real popup or options page with preset settings, for screenshots.
+  ?page=popup|options&settings=<json>&scroll=<element id>. Not part of the extension.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Extension page</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      iframe {
+        border: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <iframe id="page" title="FeedFree page"></iframe>
+    <script>
+      (async () => {
+        const params = new URLSearchParams(location.search);
+        const page = params.get("page") === "options" ? "options" : "popup";
+        const dir = `../${page}/`;
+        const html = await (await fetch(`${dir}${page}.html`)).text();
+        const base = new URL(dir, location.href).href;
+        const fake = new URL("../dev/fake-chrome.js", location.href).href;
+        const settings = JSON.parse(params.get("settings") || "{}");
+        if (settings.pauseMinutes) settings.pausedUntil = Date.now() + settings.pauseMinutes * 60_000 - 500;
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        const records = { settings };
+        // ?hidden=12 shows "12 feeds hidden today"; ?licensed hides the trial note
+        if (params.get("hidden")) {
+          records.stats = {
+            date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+            count: Number(params.get("hidden"))
+          };
+        }
+        if (params.has("licensed")) {
+          records.license = { key: "SCREENSHOT", instanceId: "demo", status: "active", validatedAt: Date.now(), checkedAt: Date.now() };
+        }
+        const preset = `chrome.storage.local.set(${JSON.stringify(records)});`;
+        const frame = document.getElementById("page");
+        frame.srcdoc = html
+          .replace("<head>", `<head><base href="${base}">`)
+          .replace("<script ", `<script src="${fake}"><\/script><script>${preset}<\/script><script `);
+        const scrollTo = params.get("scroll");
+        if (scrollTo) {
+          frame.addEventListener("load", () =>
+            setTimeout(() => frame.contentDocument.getElementById(scrollTo)?.scrollIntoView({ block: "start" }), 300)
+          );
+        }
+      })();
+    </script>
+  </body>
+</html>

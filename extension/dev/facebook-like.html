@@ -1,0 +1,57 @@
+<!doctype html>
+<!--
+  Test page with the structure Facebook's home feed had when checked live
+  (October 2026): no role="feed", posts numbered with aria-posinset inside
+  several single-child wrappers, the composer and stories as siblings before
+  them. Loads the real sites/facebook.js rule with this page's host.
+  Not part of the extension.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Facebook-like test page</title>
+    <script src="fake-chrome.js"></script>
+    <script src="../shared/config.js"></script>
+    <script src="../shared/license.js"></script>
+    <script src="../shared/settings.js"></script>
+    <script src="../shared/quotes.js"></script>
+    <script src="../content/card.js"></script>
+    <script src="../sites/facebook.js"></script>
+    <script>
+      const fb = globalThis.FEEDFREE_SITES.find((s) => s.id === "facebook");
+      fb.hosts = [location.hostname];
+      fb.feedPaths = [/facebook-like\.html$/];
+    </script>
+    <script src="../content/content.js"></script>
+  </head>
+  <body>
+    <div role="navigation" id="topbar">Search Facebook</div>
+    <div role="main">
+      <div>
+        <div id="list">
+          <div id="composer">What's on your mind?</div>
+          <div id="stories">Create story</div>
+          <div class="wrap">
+            <div>
+              <div>
+                <span
+                  ><div><div aria-posinset="1">POST ONE</div></div></span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="wrap">
+            <div>
+              <div>
+                <span
+                  ><div><div aria-posinset="2">POST TWO</div></div></span
+                >
+              </div>
+            </div>
+          </div>
+          <div id="loader">Loading more…</div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

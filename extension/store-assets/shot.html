@@ -1,0 +1,199 @@
+<!doctype html>
+<!--
+  Composes one 1280x800 Chrome Web Store screenshot: a caption above real
+  FeedFree pages. ?n=1..5. Rendered to PNG by scripts/make-store-assets.js.
+  Not part of the extension.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Store screenshot</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1280px;
+        height: 800px;
+        overflow: hidden;
+      }
+      body {
+        background: #fff7ed;
+        font-family:
+          "Segoe UI",
+          -apple-system,
+          Roboto,
+          sans-serif;
+        color: #16181c;
+      }
+      .cap {
+        height: 150px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 60px;
+      }
+      .cap h1 {
+        margin: 0;
+        font-size: 44px;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+        color: #c2410c;
+      }
+      .cap p {
+        margin: 8px 0 0;
+        font-size: 20px;
+        color: #5b6168;
+      }
+      .stage {
+        position: relative;
+        height: 650px;
+        padding: 0 60px;
+        display: flex;
+        gap: 28px;
+      }
+      .window {
+        position: relative;
+        flex: 1;
+        height: 610px;
+        border-radius: 14px 14px 0 0;
+        overflow: hidden;
+        background: #fff;
+        box-shadow:
+          0 0 0 1px rgba(0, 0, 0, 0.08),
+          0 20px 50px rgba(0, 0, 0, 0.12);
+      }
+      .window .bar {
+        height: 36px;
+        background: #eceef0;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 0 14px;
+      }
+      .window .bar i {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #c9ccd1;
+      }
+      .window .bar b {
+        margin-left: 14px;
+        flex: 1;
+        max-width: 420px;
+        height: 22px;
+        border-radius: 999px;
+        background: #fff;
+      }
+      .window iframe {
+        border: 0;
+        width: 100%;
+        height: calc(100% - 36px);
+        display: block;
+      }
+      .label {
+        position: absolute;
+        top: 6px;
+        right: 14px;
+        z-index: 2;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 600;
+        background: #16181c;
+        color: #fff;
+      }
+      .label.on {
+        background: #c2410c;
+      }
+      .popup {
+        position: absolute;
+        top: 46px;
+        right: 90px;
+        width: 280px;
+        height: 470px;
+        border: 0;
+        border-radius: 10px;
+        background: #fff;
+        box-shadow:
+          0 0 0 1px rgba(0, 0, 0, 0.1),
+          0 18px 40px rgba(0, 0, 0, 0.25);
+        z-index: 3;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="cap">
+      <h1 id="title"></h1>
+      <p id="sub"></p>
+    </header>
+    <div class="stage" id="stage"></div>
+    <script>
+      const pause = encodeURIComponent(JSON.stringify({ pauseMinutes: 15 }));
+      const schedule = encodeURIComponent(
+        JSON.stringify({
+          schedule: { enabled: true, days: [1, 2, 3, 4, 5], start: "09:00", end: "18:00" },
+          neverHide: ["reddit.com/r/learnprogramming", "youtube.com/@yourfavouritechannel"]
+        })
+      );
+      const SHOTS = {
+        1: {
+          title: "The feed is gone. Something better is here.",
+          sub: "FeedFree swaps the endless feed for a card worth a second of your time.",
+          windows: [
+            { src: "demo-site.html?off", label: "Before" },
+            { src: "demo-site.html?q=12&streak=3&dodged=12", label: "With FeedFree", on: true }
+          ]
+        },
+        2: {
+          title: "Need a look? Show feeds for 5, 15 or 60 minutes.",
+          sub: "They hide again on their own. Switch sites on or off any time.",
+          windows: [{ src: "demo-site.html?paused" }],
+          popup: `ext-page.html?page=popup&licensed&hidden=12&settings=${pause}`
+        },
+        3: {
+          title: "Tiny challenges. Real wins. Daily streaks.",
+          sub: "Do one, get confetti. Breathing and eye breaks too. Over 100 quotes, every one credited.",
+          windows: [{ src: "demo-site.html?kind=challenge&c=3&streak=5&dodged=9" }]
+        },
+        4: {
+          title: "Hide feeds on your schedule. Keep the pages you need.",
+          sub: "Choose days and hours, and pages that should never be hidden.",
+          windows: [{ src: `ext-page.html?page=options&licensed&scroll=schedule-heading&settings=${schedule}` }]
+        },
+        5: {
+          title: "Come for what you need, not what the feed wants.",
+          sub: "An optional prompt with links to the places you meant to go.",
+          windows: [{ src: "demo-site.html?intent&streak=3&dodged=12" }]
+        }
+      };
+      const shot = SHOTS[new URLSearchParams(location.search).get("n") || 1];
+      document.getElementById("title").textContent = shot.title;
+      document.getElementById("sub").textContent = shot.sub;
+      const stage = document.getElementById("stage");
+      for (const w of shot.windows) {
+        const win = document.createElement("div");
+        win.className = "window";
+        win.innerHTML = '<div class="bar"><i></i><i></i><i></i><b></b></div>';
+        if (w.label) {
+          const label = document.createElement("span");
+          label.className = "label" + (w.on ? " on" : "");
+          label.textContent = w.label;
+          win.append(label);
+        }
+        const frame = document.createElement("iframe");
+        frame.src = w.src;
+        win.append(frame);
+        stage.append(win);
+      }
+      if (shot.popup) {
+        const popup = document.createElement("iframe");
+        popup.className = "popup";
+        popup.src = shot.popup;
+        stage.append(popup);
+      }
+    </script>
+  </body>
+</html>

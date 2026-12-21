@@ -1,0 +1,214 @@
+<!doctype html>
+<!--
+  A generic video site for store screenshots. Runs FeedFree's real content script
+  (with the fake chrome API) on it, so the quote, prompt and hiding are genuine.
+  Query options: ?off (FeedFree switched off), ?paused, ?dark, ?intent, ?q=<quote id>
+  Not part of the extension.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Demo video site</title>
+    <script src="../dev/fake-chrome.js"></script>
+    <script src="../shared/config.js"></script>
+    <script src="../shared/license.js"></script>
+    <script src="../shared/settings.js"></script>
+    <script src="../shared/quotes.js"></script>
+    <script src="../content/card.js"></script>
+    <script>
+      const params = new URLSearchParams(location.search);
+      // ?q=<quote id> or ?kind=challenge&c=<id> / ?kind=breathe / ?kind=eyes shows that one card
+      const quoteId = Number(params.get("q"));
+      const kind = params.get("kind") || (quoteId ? "quote" : null);
+      if (quoteId) globalThis.FEEDFREE_QUOTES = globalThis.FEEDFREE_QUOTES.filter((q) => q.id === quoteId);
+      const challengeId = Number(params.get("c"));
+      if (challengeId) globalThis.FEEDFREE_CHALLENGES = globalThis.FEEDFREE_CHALLENGES.filter((c) => c.id === challengeId);
+      const cardKinds = kind ? Object.fromEntries(FeedFree.CARD_KINDS.map((k) => [k, k === kind])) : undefined;
+      // ?streak=3&dodged=12 fills the streak chip
+      if (params.get("dodged")) {
+        const now = new Date();
+        const today = FeedFree.dayKey(now);
+        chrome.storage.local.set({
+          stats: {
+            date: today,
+            count: Number(params.get("dodged")),
+            wins: 1,
+            streak: Number(params.get("streak") || 0),
+            lastWinDate: today
+          }
+        });
+      }
+      chrome.storage.local.set({
+        settings: FeedFree.normalize({
+          enabled: !params.has("off"),
+          intentMode: params.has("intent"),
+          cardKinds,
+          look: params.get("look") || "blob",
+          favorites: params.has("fav") && quoteId ? [`b${quoteId}`] : [],
+          pausedUntil: params.has("paused") ? Date.now() + 15 * 60_000 : 0
+        })
+      });
+      globalThis.FEEDFREE_SITES = [
+        {
+          id: "youtube",
+          title: "Demo",
+          hosts: [location.hostname],
+          feedPaths: [/demo-site\.html$/],
+          quickLinks: [
+            { label: "Subscriptions", href: "#" },
+            { label: "Watch later", href: "#" },
+            { label: "History", href: "#" }
+          ],
+          feed: { selectors: ["#feed"], quote: "before" },
+          hide: [{ what: "Shorts link", where: "everywhere", selectors: ["#shorts-link"] }]
+        }
+      ];
+      if (params.has("dark")) document.documentElement.classList.add("dark");
+    </script>
+    <script>
+      // The content script skips frames (window.top !== window), and the screenshot
+      // layout shows this page inside one. Load the real file and run it with only
+      // that check removed. Synchronous on purpose, to run at the same point a
+      // content script would.
+      const request = new XMLHttpRequest();
+      request.open("GET", "../content/content.js", false);
+      request.send();
+      new Function(request.responseText.replace("window.top !== window ||", ""))();
+    </script>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --fg: #0f0f0f;
+        --muted: #606060;
+        --line: #e5e5e5;
+        --chip: #f2f2f2;
+        --thumb: #d9d9d9;
+      }
+      :root.dark {
+        --bg: #0f0f0f;
+        --fg: #f1f1f1;
+        --muted: #aaaaaa;
+        --line: #272727;
+        --chip: #272727;
+        --thumb: #3a3a3a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          14px/1.4 "Segoe UI",
+          Roboto,
+          Arial,
+          sans-serif;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        height: 56px;
+        padding: 0 20px;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        font-size: 18px;
+        min-width: 160px;
+      }
+      .logo span {
+        width: 28px;
+        height: 20px;
+        border-radius: 6px;
+        background: #6b7280;
+      }
+      .search {
+        flex: 1;
+        max-width: 560px;
+        height: 38px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        color: var(--muted);
+      }
+      .layout {
+        display: flex;
+      }
+      nav {
+        width: 200px;
+        padding: 8px 12px;
+        flex: none;
+      }
+      nav a {
+        display: block;
+        padding: 9px 12px;
+        border-radius: 10px;
+        color: inherit;
+        text-decoration: none;
+      }
+      nav a.on {
+        background: var(--chip);
+        font-weight: 600;
+      }
+      main {
+        flex: 1;
+        padding: 12px 24px 24px 8px;
+        min-width: 0;
+      }
+      #feed {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px 14px;
+      }
+      .card .thumb {
+        aspect-ratio: 16 / 9;
+        border-radius: 12px;
+        background: var(--thumb);
+      }
+      .card .t {
+        height: 12px;
+        margin-top: 10px;
+        border-radius: 4px;
+        background: var(--thumb);
+        width: 90%;
+      }
+      .card .m {
+        height: 10px;
+        margin-top: 8px;
+        border-radius: 4px;
+        background: var(--chip);
+        width: 55%;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="logo"><span></span>Videos</div>
+      <div class="search">Search</div>
+    </header>
+    <div class="layout">
+      <nav>
+        <a href="#" class="on">Home</a>
+        <a href="#" id="shorts-link">Shorts</a>
+        <a href="#">Subscriptions</a>
+        <a href="#">Library</a>
+        <a href="#">History</a>
+      </nav>
+      <main>
+        <div id="feed"></div>
+      </main>
+    </div>
+    <script>
+      const feed = document.getElementById("feed");
+      for (let i = 0; i < 9; i++) {
+        feed.insertAdjacentHTML("beforeend", '<div class="card"><div class="thumb"></div><div class="t"></div><div class="m"></div></div>');
+      }
+    </script>
+  </body>
+</html>

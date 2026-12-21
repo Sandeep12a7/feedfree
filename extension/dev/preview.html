@@ -1,0 +1,32 @@
+<!doctype html>
+<!--
+  Shows a real extension page on an ordinary web page, with the fake chrome API
+  injected before its scripts. Serve the repository root over HTTP and open
+  /dev/preview.html (the popup) or /dev/preview.html?options (the options page).
+  Not part of the extension.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>FeedFree page preview</title>
+  </head>
+  <body style="margin: 0; background: #888">
+    <iframe id="page" title="FeedFree page"></iframe>
+    <script>
+      (async () => {
+        const options = location.search.includes("options");
+        const dir = options ? "../options/" : "../popup/";
+        const frame = document.getElementById("page");
+        frame.style.cssText = options
+          ? "width:100%;height:100vh;border:0"
+          : "width:280px;height:560px;border:0;border-radius:10px;margin:24px";
+        const html = await (await fetch(dir + (options ? "options.html" : "popup.html"))).text();
+        const base = new URL(dir, location.href).href;
+        const fake = new URL("fake-chrome.js", location.href).href;
+        frame.srcdoc = html
+          .replace("<head>", `<head><base href="${base}">`)
+          .replace("<script ", `<script src="${fake}"><\/script><script `);
+      })();
+    </script>
+  </body>
+</html>

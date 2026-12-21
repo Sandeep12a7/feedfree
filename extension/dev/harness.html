@@ -1,0 +1,87 @@
+<!doctype html>
+<!--
+  Test page for content/content.js. Serve the repository root over HTTP and open
+  /dev/harness.html (quote above the feed) or /dev/harness.html?inside (quote
+  inside the feed's column). Loads the real extension files with a fake chrome API
+  and one made-up site whose host is this page's host. Not part of the extension.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>FeedFree harness</title>
+    <script src="fake-chrome.js"></script>
+    <script src="../shared/config.js"></script>
+    <script src="../shared/license.js"></script>
+    <script src="../shared/settings.js"></script>
+    <script src="../shared/quotes.js"></script>
+    <script src="../content/card.js"></script>
+    <script>
+      // ?settings={"intentMode":true} starts the page with those settings saved
+      const preset = new URLSearchParams(location.search).get("settings");
+      if (preset) chrome.storage.local.set({ settings: FeedFree.normalize(JSON.parse(preset)) });
+      // ?trialDaysAgo=8 starts the page as if the trial began that many days ago
+      const trialDaysAgo = new URLSearchParams(location.search).get("trialDaysAgo");
+      if (trialDaysAgo) chrome.storage.local.set({ trial: { startedAt: Date.now() - Number(trialDaysAgo) * 86_400_000 } });
+      const inside = location.search.includes("inside");
+      globalThis.FEEDFREE_SITES = [
+        {
+          id: "youtube", // reuses a real site id so the per-site switch can be tested
+          title: "Harness",
+          hosts: [location.hostname],
+          feedPaths: [/\/dev\/harness\.html$/], // works whatever folder the server serves from
+          quickLinks: [
+            { label: "Messages", href: "/messages" },
+            { label: "Search", href: "/search" }
+          ],
+          feed: { selectors: inside ? ["main"] : ["#feed"], quote: inside ? "inside" : "before" },
+          hide: [
+            { what: "always", where: "everywhere", selectors: [".shorts"] },
+            { what: "feed only", where: "feed", selectors: [".carousel"] }
+          ],
+          blockPaths: [/^\/stories\//]
+        }
+      ];
+    </script>
+    <script>
+      // ?instrument adds up how long timer and MutationObserver callbacks run, so
+      // dev/perf.js can report FeedFree's own work. Throttling in background tabs
+      // changes when callbacks run, not how long each takes.
+      if (location.search.includes("instrument")) {
+        const stats = (window.__callbackTime = { timerMs: 0, timers: 0, observerMs: 0, observers: 0 });
+        const timed = (fn, key, count) =>
+          function (...args) {
+            const t = performance.now();
+            try {
+              return fn.apply(this, args);
+            } finally {
+              stats[key] += performance.now() - t;
+              stats[count]++;
+            }
+          };
+        const nativeSetTimeout = window.setTimeout;
+        window.setTimeout = (fn, ms, ...args) => nativeSetTimeout(timed(fn, "timerMs", "timers"), ms, ...args);
+        const NativeObserver = window.MutationObserver;
+        window.MutationObserver = class extends NativeObserver {
+          constructor(callback) {
+            super(timed(callback, "observerMs", "observers"));
+          }
+        };
+      }
+    </script>
+    <script>
+      // ?nocontent loads the page without FeedFree, as a baseline for performance checks
+      if (!location.search.includes("nocontent")) document.write('<script src="../content/content.js"><\/script>');
+    </script>
+  </head>
+  <body>
+    <nav id="nav">Home · Search · Messages</nav>
+    <main>
+      <div class="shorts">SHORTS (hidden everywhere)</div>
+      <div class="carousel">CAROUSEL (hidden on the feed page)</div>
+      <div id="column">
+        <div id="feed">FEED POSTS</div>
+      </div>
+      <div id="after-feed">Content after the feed (used to measure layout shift)</div>
+    </main>
+  </body>
+</html>

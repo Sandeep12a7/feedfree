@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>FeedFree</title>
+    <link rel="stylesheet" href="../shared/theme.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <h1>FeedFree</h1>
+      <label class="switch" for="enabled">
+        <span class="visually-hidden">Hide feeds on all sites</span>
+        <input type="checkbox" id="enabled" role="switch" />
+        <span class="track" aria-hidden="true"></span>
+      </label>
+    </header>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <section id="notice" class="notice" aria-labelledby="notice-text" hidden>
+      <p id="notice-text"></p>
+      <div class="row">
+        <a id="buy" class="button primary" target="_blank" rel="noopener"></a>
+        <button type="button" id="have-key">I have a key</button>
+        <button type="button" id="check-now" hidden>Check again</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="sites-heading">
+      <h2 id="sites-heading">Hide feeds on</h2>
+      <ul id="sites" class="sites"></ul>
+    </section>
+
+    <section aria-labelledby="pause-heading">
+      <h2 id="pause-heading">Show feeds for a while</h2>
+      <div class="row" id="pause-buttons">
+        <button type="button" data-minutes="5">5 min</button>
+        <button type="button" data-minutes="15">15 min</button>
+        <button type="button" data-minutes="60">1 hour</button>
+      </div>
+      <div id="breath" class="breath" hidden>
+        <span id="breath-text" aria-live="polite"></span>
+        <button type="button" id="breath-cancel">Never mind</button>
+      </div>
+      <button type="button" id="resume" class="wide" hidden>Hide feeds now</button>
+    </section>
+
+    <div id="week" class="week" role="img"></div>
+    <footer class="foot">
+      <p id="count" class="count"></p>
+      <button type="button" id="settings" class="link">Settings</button>
+    </footer>
+    <p id="trial-note" class="trial" hidden>
+      Free trial ·
+      <span id="trial-days"></span>
+      ·
+      <a id="trial-buy" target="_blank" rel="noopener"></a>
+    </p>
+
+    <script src="../shared/config.js"></script>
+    <script src="../shared/license.js"></script>
+    <script src="../shared/settings.js"></script>
+    <script src="../sites/youtube.js"></script>
+    <script src="../sites/instagram.js"></script>
+    <script src="../sites/x.js"></script>
+    <script src="../sites/reddit.js"></script>
+    <script src="../sites/linkedin.js"></script>
+    <script src="../sites/facebook.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
