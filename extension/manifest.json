@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "FeedFree",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "Hide the endless feed on YouTube, Instagram, X, Reddit, LinkedIn and Facebook. See a quote instead, and keep what you came for.",
   "icons": {
     "16": "icons/icon16.png",
@@ -34,8 +34,6 @@
         "*://www.facebook.com/*"
       ],
       "js": [
-        "shared/config.js",
-        "shared/license.js",
         "shared/settings.js",
         "shared/quotes.js",
         "sites/youtube.js",

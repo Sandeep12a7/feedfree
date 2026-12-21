@@ -10,8 +10,6 @@
     <meta charset="utf-8" />
     <title>FeedFree harness</title>
     <script src="fake-chrome.js"></script>
-    <script src="../shared/config.js"></script>
-    <script src="../shared/license.js"></script>
     <script src="../shared/settings.js"></script>
     <script src="../shared/quotes.js"></script>
     <script src="../content/card.js"></script>
@@ -19,9 +17,6 @@
       // ?settings={"intentMode":true} starts the page with those settings saved
       const preset = new URLSearchParams(location.search).get("settings");
       if (preset) chrome.storage.local.set({ settings: FeedFree.normalize(JSON.parse(preset)) });
-      // ?trialDaysAgo=8 starts the page as if the trial began that many days ago
-      const trialDaysAgo = new URLSearchParams(location.search).get("trialDaysAgo");
-      if (trialDaysAgo) chrome.storage.local.set({ trial: { startedAt: Date.now() - Number(trialDaysAgo) * 86_400_000 } });
       const inside = location.search.includes("inside");
       globalThis.FEEDFREE_SITES = [
         {

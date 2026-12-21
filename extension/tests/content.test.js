@@ -234,8 +234,8 @@ test("showing no card leaves an empty space where the feed was", async () => {
   p.close();
 });
 
-test("after the trial without a license, nothing is hidden", async () => {
+test("FeedFree is free: a trial or license left from an old version changes nothing", async () => {
   const p = await open("https://www.youtube.com/", YT_HOME, { trial: { startedAt: Date.now() - 30 * 86_400_000 } });
-  assert.equal(p.css(), "");
+  assert.ok(p.hidden('ytd-browse[page-subtype="home"]'));
   p.close();
 });

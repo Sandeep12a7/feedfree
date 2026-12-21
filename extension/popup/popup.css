@@ -107,45 +107,6 @@ button.link {
   text-underline-offset: 3px;
 }
 
-.notice {
-  margin-top: 12px;
-  padding: 12px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  border: 1px solid var(--line);
-}
-.notice p {
-  margin: 0 0 10px;
-}
-.button {
-  flex: 1;
-  display: inline-block;
-  text-align: center;
-  padding: 7px 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  color: inherit;
-  text-decoration: none;
-}
-.button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-fg);
-  font-weight: 600;
-}
-body.blocked .sites,
-body.blocked #pause-buttons {
-  opacity: 0.5;
-}
-.trial {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-.trial a {
-  color: var(--accent);
-}
-
 /* Master switch */
 .switch {
   position: relative;

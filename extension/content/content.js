@@ -18,14 +18,6 @@
 
   let settings = FF.defaults(); // until storage answers: hide by default so nothing flashes
   let loaded = false; // true once real settings arrived (the counter waits for this)
-  // Trial and license records (see shared/license.js). After the trial, without an
-  // active license, nothing is hidden: the site simply works as normal.
-  let licenseRecord;
-  let trialRecord;
-  const hasAccess = (now) =>
-    !loaded ||
-    !globalThis.FeedFreeLicense ||
-    globalThis.FeedFreeLicense.access(licenseRecord, trialRecord, globalThis.FEEDFREE_CONFIG.TRIAL_DAYS, now).allowed;
 
   const matchesAny = (patterns) => (patterns ?? []).some((re) => re.test(location.pathname));
   // A login form means there's no feed to hide, and hiding could lock the user out.
@@ -283,8 +275,7 @@
 
   const render = () => {
     const now = Date.now();
-    const hiding =
-      hasAccess(now) && FF.isHidingOn(settings, site.id, now) && !FF.isNeverHide(settings, location.hostname, location.pathname);
+    const hiding = FF.isHidingOn(settings, site.id, now) && !FF.isNeverHide(settings, location.hostname, location.pathname);
     const blocked = hiding && matchesAny(site.blockPaths);
     const onFeed = hiding && !blocked && matchesAny(site.feedPaths) && !onLoginPage();
 
@@ -339,9 +330,7 @@
 
   refreshDeck();
   safeRender(); // Defaults first, so the feed never flashes while storage loads
-  Promise.all([FF.load(api), api.storage.local.get(["license", "trial", "stats", "recentCards", "intention"])]).then(([s, records]) => {
-    licenseRecord = records.license;
-    trialRecord = records.trial;
+  Promise.all([FF.load(api), api.storage.local.get(["stats", "recentCards", "intention"])]).then(([s, records]) => {
     stats = records.stats ?? {};
     intention = records.intention ?? null;
     if (Array.isArray(records.recentCards)) recent = records.recentCards.slice(0, RECENT_MAX);
@@ -350,8 +339,6 @@
   });
   api.storage.onChanged.addListener((changes, area) => {
     if (area !== "local") return;
-    if (changes.license) licenseRecord = changes.license.newValue;
-    if (changes.trial) trialRecord = changes.trial.newValue;
     if (changes.intention) {
       intention = changes.intention.newValue ?? null;
       showCard();
@@ -361,7 +348,6 @@
       showCard();
     }
     if (changes.settings) applySettings(FF.normalize(changes.settings.newValue));
-    else if (changes.license || changes.trial) safeRender();
   });
 
   // ------------------------------------------------------------ page changes

@@ -12,7 +12,6 @@ real browser on the real sites can show.
 **Before you start**
 
 - [ ] `chrome://extensions` → FeedFree card shows **no Errors** button
-- [ ] Settings → License shows the trial, or your test license
 - [ ] Open DevTools (F12) → Console on each site, and keep an eye on it: FeedFree
       should add no errors. Filter by "feedfree" if the site itself is noisy.
 
@@ -117,7 +116,7 @@ Allow in Incognito).
 - [ ] "N feeds hidden today" goes up by one per visit to a feed page, not per scroll
 - [ ] **Keyboard only**: Tab reaches every control with a visible focus ring;
       Space toggles; Enter presses buttons
-- [ ] No scrollbar in any state (trial, trial ended, licensed, paused)
+- [ ] No scrollbar in any state (hidden, off, paused)
 
 **Settings**
 
@@ -133,20 +132,11 @@ Allow in Incognito).
       JSON file is refused with a message
 - [ ] **Write a report** opens your email app with only the site and version
 
-**License** (use a Lemon Squeezy **test mode** product and key first, then a real one)
+**Network**
 
-- [ ] During the trial the popup shows "Free trial · N days left"
-- [ ] Wrong key → "That key wasn't recognised…"
-- [ ] Real key → "Thank you…"; Settings shows `ABCD…WXYZ` and today's date
-- [ ] Activate the same key on more computers than the product allows → the
-      activation-limit message
-- [ ] **Deactivate this computer** → back to the trial or trial-ended state, and
-      the seat is free again in Lemon Squeezy
-- [ ] Refund or disable the key in Lemon Squeezy, then Settings → License →
-      **Check now** → "no longer active"; feeds show again
-- [ ] To test the trial ending without waiting 7 days: in the service worker
-      console (`chrome://extensions` → FeedFree → "service worker"), run
-      `chrome.storage.local.set({ trial: { startedAt: Date.now() - 8 * 864e5 } })`
+- [ ] DevTools → Network on a site and in the popup: FeedFree makes no requests
+- [ ] Service worker console (`chrome://extensions` → FeedFree → "service worker")
+      → Network: empty
 
 ## Performance (once per release, on the heaviest site you use)
 

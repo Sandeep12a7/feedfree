@@ -12,47 +12,6 @@
       <h1>FeedFree settings</h1>
       <p class="lede">Changes save as you make them.</p>
 
-      <section id="license" aria-labelledby="license-heading">
-        <h2 id="license-heading">License</h2>
-        <p id="license-status" class="license-status" role="status"></p>
-
-        <div id="license-active" hidden>
-          <div class="row">
-            <button type="button" id="license-check">Check now</button>
-            <button type="button" id="license-deactivate">Deactivate this computer</button>
-          </div>
-          <p class="hint">Moving to a new computer? Deactivate here first, then enter your key on the new one.</p>
-        </div>
-
-        <div id="license-inactive" hidden>
-          <form id="license-form" class="add-row">
-            <label for="license-key" class="visually-hidden">License key</label>
-            <input
-              id="license-key"
-              type="text"
-              placeholder="Paste your license key"
-              autocomplete="off"
-              spellcheck="false"
-              aria-describedby="license-message"
-            />
-            <button type="submit" id="license-activate">Activate</button>
-          </form>
-          <p class="hint">
-            <a id="license-buy" target="_blank" rel="noopener"></a>. One payment, no subscription. Your key arrives by email from Lemon
-            Squeezy.
-          </p>
-          <p class="hint">
-            <strong>Restore my license:</strong> your key is in the receipt email from Lemon Squeezy, or look it up at
-            <a id="license-orders" target="_blank" rel="noopener">your Lemon Squeezy orders</a>. Paste it above.
-          </p>
-        </div>
-
-        <p id="license-message" class="license-message" role="alert"></p>
-        <p class="hint">
-          Activating sends only your key to Lemon Squeezy, the seller. Questions or a refund: <a id="license-support"></a>.
-        </p>
-      </section>
-
       <section aria-labelledby="intent-heading">
         <h2 id="intent-heading">Intent prompt</h2>
         <label class="check">
@@ -216,7 +175,6 @@
     <p id="saved" class="saved" role="status" aria-live="polite"></p>
 
     <script src="../shared/config.js"></script>
-    <script src="../shared/license.js"></script>
     <script src="../shared/settings.js"></script>
     <script src="../shared/quotes.js"></script>
     <script src="../sites/youtube.js"></script>
@@ -226,6 +184,5 @@
     <script src="../sites/linkedin.js"></script>
     <script src="../sites/facebook.js"></script>
     <script src="options.js"></script>
-    <script src="license.js"></script>
   </body>
 </html>

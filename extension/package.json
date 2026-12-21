@@ -1,6 +1,6 @@
 {
   "name": "feedfree",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "private": true,
   "description": "Development scripts for the FeedFree Chrome extension. Nothing here ships in the extension.",
   "scripts": {

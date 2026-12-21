@@ -96,48 +96,6 @@
   };
   renderCount((await api.storage.local.get("stats")).stats);
 
-  // ------------------------------------------------------------ trial and license
-
-  const LIC = globalThis.FeedFreeLicense;
-  const CONFIG = globalThis.FEEDFREE_CONFIG;
-  let { license, trial } = await api.storage.local.get(["license", "trial"]);
-  const currentAccess = () => LIC.access(license, trial, CONFIG.TRIAL_DAYS);
-
-  const openLicensePage = () => {
-    api.tabs.create({ url: api.runtime.getURL("options/options.html#license") });
-    window.close();
-  };
-  $("buy").textContent = `Buy for ${CONFIG.PRICE}`;
-  $("buy").href = CONFIG.BUY_URL;
-  $("have-key").addEventListener("click", openLicensePage);
-  $("trial-buy").href = CONFIG.BUY_URL;
-  $("trial-buy").textContent = `Buy for ${CONFIG.PRICE}`;
-  $("check-now").addEventListener("click", async () => {
-    $("check-now").disabled = true;
-    const reply = await api.runtime.sendMessage({ type: "license-check" }).catch(() => null);
-    $("check-now").disabled = false;
-    if (!reply?.ok) $("notice-text").textContent = reply?.message ?? "Still couldn't reach Lemon Squeezy.";
-  });
-
-  // Shown only in the popup and options page, never on the sites themselves
-  const renderLicense = () => {
-    const a = currentAccess();
-    $("trial-note").hidden = a.reason !== "trial";
-    if (a.reason === "trial") $("trial-days").textContent = `${a.daysLeft} day${a.daysLeft === 1 ? "" : "s"} left`;
-    const blocked = !a.allowed;
-    $("notice").hidden = !blocked;
-    $("check-now").hidden = a.reason !== "check-needed";
-    $("buy").hidden = $("have-key").hidden = a.reason === "check-needed";
-    if (a.reason === "trial-ended") $("notice-text").textContent = "Your free trial has ended, so feeds are showing again.";
-    if (a.reason === "license-invalid") $("notice-text").textContent = "Your license is no longer active, so feeds are showing again.";
-    if (a.reason === "check-needed")
-      $("notice-text").textContent =
-        "FeedFree hasn't been able to check your license for a month. Connect to the internet and check again.";
-    document.body.classList.toggle("blocked", blocked);
-    // Keeps the popup under Chrome's 600px limit while a notice is showing
-    $("week").hidden = blocked;
-  };
-
   // ------------------------------------------------------------ render
 
   const status = $("status");
@@ -146,8 +104,7 @@
   const renderStatus = () => {
     const paused = FF.isPaused(settings);
     let html;
-    if (!currentAccess().allowed) html = "Feeds are showing.";
-    else if (!settings.enabled) html = "FeedFree is off. Feeds show everywhere.";
+    if (!settings.enabled) html = "FeedFree is off. Feeds show everywhere.";
     else if (paused) html = `Feeds are showing. Hidden again in <strong>${FF.formatRemaining(settings.pausedUntil - Date.now())}</strong>`;
     else if (!FF.inSchedule(settings.schedule, new Date())) html = "Outside your hiding hours. Feeds show for now.";
     else html = "Feeds are hidden.";
@@ -172,7 +129,6 @@
       box.checked = settings.sites[id] !== false;
       box.disabled = !settings.enabled;
     }
-    renderLicense();
     renderStatus();
   };
 
@@ -186,10 +142,5 @@
       render();
     }
     if (changes.stats) renderCount(changes.stats.newValue);
-    if (changes.license || changes.trial) {
-      if (changes.license) license = changes.license.newValue;
-      if (changes.trial) trial = changes.trial.newValue;
-      render();
-    }
   });
 })();

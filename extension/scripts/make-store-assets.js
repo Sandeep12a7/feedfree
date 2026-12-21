@@ -1,6 +1,5 @@
 // Renders the store images in store-assets/ to PNGs in store-assets/out/:
-//   screenshot-1..5.png (1280x800), promo-tile.png (440x280),
-//   lemon-squeezy-product.png (1600x1200)
+//   screenshot-1..5.png (1280x800), promo-tile.png (440x280)
 //
 // Run: node scripts/make-store-assets.js
 // Needs Google Chrome or Microsoft Edge installed. Serves the repository on a
@@ -43,8 +42,7 @@ const server = http.createServer((req, res) => {
 
 const ASSETS = [
   ...[1, 2, 3, 4, 5].map((n) => ({ name: `screenshot-${n}.png`, page: `shot.html?n=${n}`, size: [1280, 800] })),
-  { name: "promo-tile.png", page: "tile.html", size: [440, 280] },
-  { name: "lemon-squeezy-product.png", page: "product.html", size: [1600, 1200] }
+  { name: "promo-tile.png", page: "tile.html", size: [440, 280] }
 ];
 
 server.listen(0, "127.0.0.1", async () => {

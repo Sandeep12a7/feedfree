@@ -6,9 +6,6 @@ const problems = [];
 for (const [name, value] of Object.entries(config)) {
   if (typeof value === "string" && value.includes("REPLACE_ME")) problems.push(`${name} is still a placeholder`);
 }
-for (const name of ["LEMON_SQUEEZY_STORE_ID", "LEMON_SQUEEZY_PRODUCT_ID"]) {
-  if (!Number.isInteger(config[name])) problems.push(`${name} must be your Lemon Squeezy number, not ${config[name]}`);
-}
 
 if (problems.length) {
   console.error("shared/config.js isn't ready to publish:\n  - " + problems.join("\n  - "));

@@ -25,78 +25,44 @@ const startWorker = (
   return sandbox;
 };
 const FF = require("../shared/settings.js");
-const CONFIG = require("../shared/config.js");
-// What Lemon Squeezy returns for a key bought for this store and product
-const ourMeta = { store_id: CONFIG.LEMON_SQUEEZY_STORE_ID, product_id: CONFIG.LEMON_SQUEEZY_PRODUCT_ID };
 
-test("install writes default settings and starts the trial once", async () => {
+test("install writes default settings and opens the welcome page once", async () => {
   const api = fakeChrome();
   startWorker(api);
-  const before = Date.now();
   for (const fn of api.runtime.onInstalled.listeners) await fn({ reason: "install" });
   assert.deepEqual(api.store().settings, FF.defaults());
-  const started = api.store().trial.startedAt;
-  assert.ok(started >= before && started <= Date.now());
-  assert.ok(api.alarms.all().has("license-check"), "daily license check alarm");
   assert.deepEqual(api.tabs.opened, ["chrome-extension://test/welcome/welcome.html"], "welcome page on first install");
-  // An update later must not restart the trial or reopen the welcome page
+  // An update later must not reopen the welcome page
   for (const fn of api.runtime.onInstalled.listeners) await fn({ reason: "update" });
-  assert.equal(api.store().trial.startedAt, started);
   assert.equal(api.tabs.opened.length, 1);
 });
 
-// Sends a message the way chrome.runtime.sendMessage would and waits for the reply
-const ask = (api, message) =>
-  new Promise((resolve) => {
-    for (const fn of api.runtime.onMessage.listeners) fn(message, {}, resolve);
+test("updating from a paid version removes its trial, license and license alarm", async () => {
+  const api = fakeChrome({
+    settings: FF.defaults(),
+    trial: { startedAt: 1 },
+    license: { key: "K", instanceId: "i", status: "active" }
   });
-
-test("activate message stores the license; deactivate removes it", async () => {
-  const api = fakeChrome({ settings: FF.defaults() });
-  const fetch = async (url) => ({
-    status: 200,
-    json: async () =>
-      url.endsWith("/activate")
-        ? { activated: true, license_key: { status: "active" }, instance: { id: "inst-1" }, meta: ourMeta }
-        : { deactivated: true }
-  });
-  startWorker(api, fetch);
-  const reply = await ask(api, { type: "license-activate", key: "KEY-1" });
-  assert.equal(reply.ok, true);
-  assert.equal(api.store().license.key, "KEY-1");
-  assert.equal(api.store().license.instanceId, "inst-1");
-  const off = await ask(api, { type: "license-deactivate" });
-  assert.equal(off.ok, true);
+  await api.alarms.create("license-check", { periodInMinutes: 1440 });
+  startWorker(api);
+  for (const fn of api.runtime.onInstalled.listeners) await fn({ reason: "update" });
+  assert.equal(api.store().trial, undefined);
   assert.equal(api.store().license, undefined);
+  assert.equal(api.alarms.all().has("license-check"), false);
+  assert.deepEqual(api.store().settings, FF.defaults(), "settings kept");
 });
 
-test("a failed activation stores nothing", async () => {
-  const api = fakeChrome({ settings: FF.defaults() });
-  startWorker(api, async () => ({ status: 404, json: async () => ({ activated: false, error: "license_key not found." }) }));
-  const reply = await ask(api, { type: "license-activate", key: "bad" });
-  assert.equal(reply.ok, false);
-  assert.equal(api.store().license, undefined);
-});
-
-test("the daily alarm re-checks a license only when due", async () => {
+test("the service worker never touches the network", async () => {
   let calls = 0;
-  const fetch = async () => (
-    calls++,
-    { status: 200, json: async () => ({ valid: true, license_key: { status: "active" }, meta: ourMeta }) }
-  );
-  const fresh = { key: "K", instanceId: "i", status: "active", validatedAt: Date.now(), checkedAt: Date.now() };
-  const api = fakeChrome({ settings: FF.defaults(), license: fresh });
-  startWorker(api, fetch);
-  await api.alarms.fire("license-check");
+  const api = fakeChrome({ settings: FF.defaults() });
+  startWorker(api, async () => (calls++, { status: 200, json: async () => ({}) }));
+  for (const fn of api.runtime.onInstalled.listeners) await fn({ reason: "install" });
+  for (const fn of api.runtime.onStartup.listeners) await fn();
   await settle();
-  assert.equal(calls, 0, "checked today: not due");
-  await api.storage.local.set({ license: { ...fresh, validatedAt: Date.now() - 8 * 86_400_000, checkedAt: 0 } });
-  await api.alarms.fire("license-check");
-  await new Promise((r) => setTimeout(r, 10));
-  assert.equal(calls, 1);
-  assert.ok(Date.now() - api.store().license.validatedAt < 1000);
+  assert.equal(calls, 0);
 });
 
+// Sends a message the way chrome.runtime.sendMessage would and waits for the reply
 test("pausing creates an alarm at the end time; resuming clears it", async () => {
   const api = fakeChrome({ settings: FF.defaults() });
   startWorker(api);

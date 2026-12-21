@@ -195,23 +195,6 @@ input[type="file"]:focus-visible + *,
   flex: none;
 }
 
-.license-status {
-  margin: 0 0 12px;
-  font-size: 15px;
-}
-.license-message {
-  margin: 8px 0;
-  font-weight: 600;
-}
-.license-message:empty {
-  display: none;
-}
-.license-message.bad {
-  color: var(--danger);
-}
-#license-key {
-  font-family: ui-monospace, Consolas, monospace;
-}
 a {
   color: var(--accent);
 }

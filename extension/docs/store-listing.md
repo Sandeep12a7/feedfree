@@ -22,14 +22,10 @@ Productivity (subcategory: Workflow & Planning, if offered)
 
 English
 
-**Pricing line** (first line of the description, and on your Lemon Squeezy page)
-
-> $2.99 once, 7-day free trial, license key by email.
-
 **Description**
 
 ```
-$2.99 once, 7-day free trial, license key by email.
+Free, with every feature. No account, no ads, no tracking.
 
 FeedFree hides the endless feed on the sites built to keep you scrolling, and
 puts a short quote in its place. Search, messages, notifications and anything
@@ -61,14 +57,8 @@ YOU STAY IN CONTROL
 PRIVATE BY DESIGN
 FeedFree hides parts of these pages with CSS on your computer. It doesn't read,
 collect or send your posts, messages or browsing, and it has no analytics,
-tracking or ads. Your settings stay in your browser. The only thing it ever
-sends is your license key, to the seller Lemon Squeezy, to check it's valid.
-
-PRICING
-Try everything free for 7 days. After that, FeedFree is a one-time $2.99 payment
-through Lemon Squeezy: no subscription. Your license key arrives by email; paste
-it into FeedFree's settings. Without a key, after the trial FeedFree stops
-hiding feeds and the sites work as normal.
+tracking or ads. Your settings stay in your browser, and FeedFree makes no
+network requests: nothing leaves your computer.
 
 WHEN A SITE CHANGES
 Sites change their layout from time to time, and a feed can reappear until
@@ -111,10 +101,8 @@ these. Don't show other people's posts, names or faces in screenshots.
 
 **Permission justifications**
 
-- `storage`: Saves the user's settings, the trial start date, today's count and
-  their license status on their computer.
-- `alarms`: Ends a "show feeds for N minutes" pause on time, and schedules a
-  license check about once a week.
+- `storage`: Saves the user's settings and today's count on their computer.
+- `alarms`: Ends a "show feeds for N minutes" pause on time.
 - Host permissions (www.youtube.com, www.instagram.com, x.com, www.reddit.com,
   old.reddit.com, www.linkedin.com, www.facebook.com): The content script hides
   the feed on these sites with CSS. It runs on no other sites.
@@ -125,10 +113,10 @@ these. Don't show other people's posts, names or faces in screenshots.
 
 **Data usage**
 
-Tick **Authentication information** only (the license key is sent to Lemon
-Squeezy to validate it). Leave every other type unticked: FeedFree doesn't collect
-personally identifiable information, health, financial, personal communications,
-location, web history, user activity or website content.
+Leave every data type unticked: FeedFree collects no user data. It doesn't
+collect personally identifiable information, health, financial or authentication
+information, personal communications, location, web history, user activity or
+website content, and it makes no network requests.
 
 Then tick all three certifications:
 
@@ -138,12 +126,11 @@ Then tick all three certifications:
 
 **Privacy policy URL**
 
-https://sandeep12a7.github.io/feedfree/privacy.html (published from `site/privacy.html`)
+https://sandeep12a7.github.io/feedfree/privacy.html (published from `privacy.html` at the repository root)
 
 ## Before you submit
 
-- [ ] `shared/config.js` filled in; `npm run build` succeeds (it refuses to build with placeholders)
+- [ ] `npm run build` succeeds (it refuses to build if any check fails)
 - [ ] `docs/manual-test-checklist.md` passed on the zip you're uploading
-- [ ] Privacy policy published, and its [bracketed] items replaced
-- [ ] Lemon Squeezy product: price $2.99, license keys on, activation limit set, test purchase and refund tried
+- [ ] Privacy policy published at the URL above
 - [ ] Support email answers, and its address matches `SUPPORT_EMAIL`

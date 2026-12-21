@@ -52,7 +52,7 @@ serve this folder over HTTP (for example `python -m http.server 8766`) and open:
 
 ## Release
 
-1. Fill in `shared/config.js` (Lemon Squeezy link and ids, support email).
+1. Check `shared/config.js` (support email and website).
 2. Bump `version` in `manifest.json` and `package.json`.
 3. `npm run build` → `dist/feedfree-<version>.zip`. It refuses to build while the
    config has placeholders or any check fails. (`npm run build:dev` skips the
@@ -67,8 +67,8 @@ serve this folder over HTTP (for example `python -m http.server 8766`) and open:
 | `docs/privacy-policy.md`        | Publish at a public URL for the store listing          |
 | `docs/store-listing.md`         | Store text, screenshot plan, privacy-practices answers |
 | `docs/support-replies.md`       | Replies to common support emails                       |
-| `store-assets/out/`             | Store screenshots, promo tile, Lemon Squeezy image     |
-| `site/`                         | The website, published to GitHub Pages                 |
+| `store-assets/out/`             | Store screenshots and promo tile                       |
+| `../` (repository root)         | The website, published to GitHub Pages                 |
 
 Store images are rendered from `store-assets/*.html` by
 `node scripts/make-store-assets.js` (needs Chrome or Edge).
