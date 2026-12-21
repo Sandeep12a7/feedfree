@@ -216,13 +216,13 @@
     .card[data-look="blob"] .trk::after { content: attr(data-label); position: absolute; top: -17px; left: -1.5px; white-space: nowrap;
       font: 700 10px ui-monospace, Consolas, monospace; background: #e5ff3f; color: #000; padding: 1px 5px; }
     /* Trackers roam the upper part of the card only, never over the goal row or the buttons */
-    .card[data-look="blob"] .trk { width: 24%; }
-    .t1 { left: 7%; top: 16%; animation: trk1 7s ease-in-out infinite alternate; }
-    .t2 { right: 7%; top: 20%; animation: trk2 9s ease-in-out infinite alternate; }
-    .t3 { left: 40%; top: 30%; animation: trk3 8s ease-in-out infinite alternate; }
-    @keyframes trk1 { to { transform: translate(70%, 25%) scale(.85); } }
-    @keyframes trk2 { to { transform: translate(-80%, 15%) scale(1.1); } }
-    @keyframes trk3 { to { transform: translate(-55%, -35%) scale(.9); } }
+    .card[data-look="blob"] .trk { width: 22%; }
+    .t1 { left: 7%; top: 27%; animation: trk1 7s ease-in-out infinite alternate; }
+    .t2 { right: 7%; top: 25%; animation: trk2 9s ease-in-out infinite alternate; }
+    .t3 { left: 40%; top: 31%; animation: trk3 8s ease-in-out infinite alternate; }
+    @keyframes trk1 { to { transform: translate(70%, 15%) scale(.85); } }
+    @keyframes trk2 { to { transform: translate(-80%, 10%) scale(1.1); } }
+    @keyframes trk3 { to { transform: translate(-55%, -25%) scale(.9); } }
     .card[data-look="blob"] :is(.tag, .look) { background: #e5ff3f; color: #000; }
 
     /* 03 Flash light: a spotlight that follows the pointer (or wanders) */
