@@ -121,7 +121,7 @@
     }
 
     /* Today's one thing */
-    .goal { display: flex; align-items: center; gap: 8px; height: 38px; margin-bottom: 8px; padding: 0 6px 0 14px;
+    .goal { position: relative; z-index: 4; display: flex; align-items: center; gap: 8px; height: 38px; margin-bottom: 8px; padding: 0 6px 0 14px;
             border-radius: 12px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.28);
             font-size: 14px; font-weight: 600; min-width: 0; }
     .goal[hidden] { display: none; }
@@ -207,17 +207,22 @@
     .card[data-look="blob"] .shade { background:
       linear-gradient(rgba(229,255,63,.07) 1px, transparent 1px) 0 0 / 32px 32px,
       linear-gradient(90deg, rgba(229,255,63,.07) 1px, transparent 1px) 0 0 / 32px 32px, rgba(5,6,7,.35); }
-    .card[data-look="blob"] .trk { display: block; border: 1.5px solid #e5ff3f; }
+    .card[data-look="blob"] .trk { display: block; border: 1.5px solid #e5ff3f; opacity: .6; }
+    /* The goal row sits over the moving trackers: keep it solid enough to read */
+    .card[data-look="blob"] .goal { background: rgba(5,6,7,.62); border-color: rgba(229,255,63,.35);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
     .card[data-look="blob"] .trk::before { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px;
       border-left: 1.5px solid #e5ff3f; border-top: 1.5px solid #e5ff3f; transform: rotate(45deg); }
     .card[data-look="blob"] .trk::after { content: attr(data-label); position: absolute; top: -17px; left: -1.5px; white-space: nowrap;
       font: 700 10px ui-monospace, Consolas, monospace; background: #e5ff3f; color: #000; padding: 1px 5px; }
-    .t1 { left: 8%; top: 10%; animation: trk1 7s ease-in-out infinite alternate; }
-    .t2 { right: 6%; top: 28%; animation: trk2 9s ease-in-out infinite alternate; }
-    .t3 { left: 36%; bottom: 6%; animation: trk3 8s ease-in-out infinite alternate; }
-    @keyframes trk1 { to { transform: translate(85%, 55%) scale(.85); } }
-    @keyframes trk2 { to { transform: translate(-95%, 20%) scale(1.15); } }
-    @keyframes trk3 { to { transform: translate(-60%, -70%); } }
+    /* Trackers roam the upper part of the card only, never over the goal row or the buttons */
+    .card[data-look="blob"] .trk { width: 24%; }
+    .t1 { left: 7%; top: 16%; animation: trk1 7s ease-in-out infinite alternate; }
+    .t2 { right: 7%; top: 20%; animation: trk2 9s ease-in-out infinite alternate; }
+    .t3 { left: 40%; top: 30%; animation: trk3 8s ease-in-out infinite alternate; }
+    @keyframes trk1 { to { transform: translate(70%, 25%) scale(.85); } }
+    @keyframes trk2 { to { transform: translate(-80%, 15%) scale(1.1); } }
+    @keyframes trk3 { to { transform: translate(-55%, -35%) scale(.9); } }
     .card[data-look="blob"] :is(.tag, .look) { background: #e5ff3f; color: #000; }
 
     /* 03 Flash light: a spotlight that follows the pointer (or wanders) */

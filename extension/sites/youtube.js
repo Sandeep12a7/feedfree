@@ -20,10 +20,11 @@
       what: "Shorts button in the side menu",
       where: "everywhere",
       selectors: [
-        // Matches the link's title, so it may need a second selector for
-        // non-English YouTube; check during the manual test
+        // By the English title, and by the link (any language) where YouTube gives it one
         'ytd-guide-entry-renderer:has(a[title="Shorts"])',
-        'ytd-mini-guide-entry-renderer:has(a[title="Shorts"])'
+        'ytd-mini-guide-entry-renderer:has(a[title="Shorts"])',
+        'ytd-guide-entry-renderer:has(a[href^="/shorts"])',
+        'ytd-mini-guide-entry-renderer:has(a[href^="/shorts"])'
       ]
     },
     {
