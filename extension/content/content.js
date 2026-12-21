@@ -380,7 +380,7 @@
   new MutationObserver((records) => {
     watchForPassword(records);
     queueRender();
-  }).observe(document.documentElement, { childList: true, subtree: true });
+  }).observe(document, { childList: true, subtree: true });
   // Route changes that don't touch the DOM right away (opening a story, say).
   // The Navigation API reports pushState/replaceState and back/forward.
   if (window.navigation) navigation.addEventListener("currententrychange", queueRender);
