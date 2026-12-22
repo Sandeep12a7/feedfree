@@ -1,11 +1,13 @@
 package io.github.sandeep12a7.feedfree.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -72,5 +74,9 @@ private val type = Typography(
 
 @Composable
 fun FeedFreeTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (dark) Dark else Light, typography = type, content = content)
+    val scheme = if (dark) Dark else Light
+    MaterialTheme(colorScheme = scheme, typography = type) {
+        // Text outside a Surface takes this colour, so it stays readable in dark mode.
+        CompositionLocalProvider(LocalContentColor provides scheme.onBackground, content = content)
+    }
 }

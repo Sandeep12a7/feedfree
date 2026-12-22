@@ -20,12 +20,14 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.sandeep12a7.feedfree.core.CardKind
@@ -106,6 +108,10 @@ fun SettingsScreen(settings: Settings, version: String, actions: SettingsActions
                     onValueChange = { v -> actions.change { it.copy(scrollGuardMinutes = v.toInt()) } },
                     valueRange = 1f..15f,
                     steps = 13,
+                    colors = SliderDefaults.colors(
+                        activeTickColor = Color.Transparent,
+                        inactiveTickColor = Color.Transparent,
+                    ),
                 )
                 SmallNote("This catches feeds FeedFree doesn't cover directly, like search results, Explore or a busy subreddit. Switch it off per app on the home screen.")
             }
@@ -152,7 +158,12 @@ fun SettingsScreen(settings: Settings, version: String, actions: SettingsActions
 fun describe(s: Schedule): String {
     if (s.days.isEmpty()) return "Pick at least one day, or feeds are never covered."
     val names = DAYS.filter { it.first in s.days }.joinToString(", ") { it.second }
-    val days = if (s.days.size == 7) "every day" else "on $names"
+    val days = when (s.days.toSet()) {
+        (1..7).toSet() -> "every day"
+        (1..5).toSet() -> "on weekdays"
+        setOf(6, 7) -> "at weekends"
+        else -> "on $names"
+    }
     return when {
         s.start == s.end -> "Feeds are covered all day $days."
         s.end < s.start -> "Feeds are covered $days from ${s.start}, through the night to ${s.end}."

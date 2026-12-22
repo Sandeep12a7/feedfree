@@ -174,7 +174,7 @@ private fun Today(state: HomeState) {
     Section("Today") {
         Row(Modifier.fillMaxWidth()) {
             Number(state.stats.coveredToday(state.today).toString(), "feeds dodged", Modifier.weight(1f))
-            Number(state.stats.winsToday(state.today).toString(), "wins", Modifier.weight(1f))
+            state.stats.winsToday(state.today).let { wins -> Number(wins.toString(), if (wins == 1) "win" else "wins", Modifier.weight(1f)) }
             val streak = state.stats.currentStreak(state.today)
             Number(if (streak > 0) "🔥 $streak" else "0", "day streak", Modifier.weight(1f))
         }

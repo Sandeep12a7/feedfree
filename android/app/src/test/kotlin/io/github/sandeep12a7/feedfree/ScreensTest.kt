@@ -120,7 +120,7 @@ class ScreensTest {
                 SettingsScreen(settings, "1.0.0", SettingsActions({}, {}, { _, _ -> }, {}, {}, {}))
             }
         }
-        compose.onNodeWithText("Feeds are covered on Mon, Tue, Wed, Thu, Fri, 09:00 to 18:00, and show the rest of the time.").assertIsDisplayed()
+        compose.onNodeWithText("Feeds are covered on weekdays, 09:00 to 18:00, and show the rest of the time.").assertIsDisplayed()
         shot("6-settings")
     }
 
@@ -129,6 +129,10 @@ class ScreensTest {
         assertEquals(
             "Feeds are covered on Fri, Sat from 22:00, through the night to 06:00.",
             describe(Schedule(true, listOf(5, 6), "22:00", "06:00")),
+        )
+        assertEquals(
+            "Feeds are covered at weekends, 10:00 to 20:00, and show the rest of the time.",
+            describe(Schedule(true, listOf(7, 6), "10:00", "20:00")),
         )
         assertEquals("Pick at least one day, or feeds are never covered.", describe(Schedule(true, emptyList())))
     }
