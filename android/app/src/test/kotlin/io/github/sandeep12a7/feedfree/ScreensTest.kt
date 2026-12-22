@@ -1,11 +1,11 @@
 package io.github.sandeep12a7.feedfree
 
-import androidx.compose.ui.graphics.asAndroidBitmap
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sandeep12a7.feedfree.core.AppSettings
@@ -34,7 +34,7 @@ import java.time.LocalDateTime
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
 class ScreensTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val local = LocalDateTime.of(2026, 12, 22, 19, 10)
     private val now = 1_800_000_000_000L
@@ -62,7 +62,15 @@ class ScreensTest {
         }
     }
 
-    private fun shot(name: String) = Shots.save(name, compose.onRoot().captureToImage().asAndroidBitmap())
+    // Draws the whole window into a bitmap. captureToImage waits for a frame that
+    // Robolectric never sends, so the window is drawn by hand instead.
+    private fun shot(name: String) {
+        compose.waitForIdle()
+        val view = compose.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        compose.runOnUiThread { view.draw(Canvas(bitmap)) }
+        Shots.save(name, bitmap)
+    }
 
     @Test fun onboardingExplainsTheAccessibilityPermission() {
         var agreed = false

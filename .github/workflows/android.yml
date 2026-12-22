@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -41,12 +41,31 @@ jobs:
       - name: Test, lint and build
         run: ./gradlew --no-daemon --stacktrace :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease
 
+      - name: Name the APK
+        id: apk
+        run: |
+          VERSION=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          cp app/build/outputs/apk/release/app-release.apk "FeedFree-$VERSION.apk"
+
       - name: APK
-        if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: feedfree-android-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: feedfree-android-apk
+          path: android/FeedFree-*.apk
+
+      # The newest APK lives on the repo's Releases page, so a phone can download it.
+      - name: Publish the APK
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.apk.outputs.version }}
+        run: |
+          gh release delete android-latest --cleanup-tag --yes || true
+          gh release create android-latest "FeedFree-$VERSION.apk" \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "FeedFree for Android $VERSION" \
+            --notes "Install FeedFree-$VERSION.apk on your phone. See android/README.md for setup."
 
       - name: Screens drawn by the tests
         if: always()
@@ -55,6 +74,24 @@ jobs:
           name: screens
           path: android/app/build/screens/
           if-no-files-found: ignore
+
+      # Keeps the APK and screen pictures of the newest run on the android-build
+      # branch, where they can be read with git alone.
+      - name: Save outputs to the android-build branch
+        if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          OUT=$(mktemp -d)
+          cp -r app/build/screens "$OUT/screens" 2>/dev/null || true
+          cp FeedFree-*.apk "$OUT/" 2>/dev/null || true
+          find app/build/test-results -name '*.xml' -exec cp {} "$OUT/" \; 2>/dev/null || true
+          cp app/build/reports/lint-results-debug.txt "$OUT/" 2>/dev/null || true
+          cd "$OUT"
+          echo "Built from $GITHUB_SHA, run $GITHUB_RUN_ID" > README.md
+          git init -q -b android-build
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Outputs of run $GITHUB_RUN_ID"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" android-build
 
       - name: Test and lint reports
         if: always()
