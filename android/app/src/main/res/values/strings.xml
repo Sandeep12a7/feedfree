@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FeedFree</string>
+    <string name="service_label">FeedFree</string>
+    <string name="service_summary">Covers endless feeds in YouTube, Instagram, X, Reddit, LinkedIn and Facebook.</string>
+    <string name="service_description">FeedFree uses this to see which screen of YouTube, Instagram, X, Reddit, LinkedIn or Facebook is open, so it can cover Reels, Shorts and home feeds with a card. It reads only the layout of those six apps: view names and which tab is selected. It never reads your posts, messages or what you type, and nothing leaves your phone.</string>
+</resources>
