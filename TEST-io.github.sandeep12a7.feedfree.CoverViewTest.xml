@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="io.github.sandeep12a7.feedfree.CoverViewTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-22T14:06:36.461Z" hostname="ip-10-0-134-11" time="11.064">
+  <properties/>
+  <testcase name="leavesRoomForTheTabBar" classname="io.github.sandeep12a7.feedfree.CoverViewTest" time="8.331"/>
+  <testcase name="ownLineHasNoAuthor" classname="io.github.sandeep12a7.feedfree.CoverViewTest" time="0.628"/>
+  <testcase name="breathingPicture" classname="io.github.sandeep12a7.feedfree.CoverViewTest" time="0.684"/>
+  <testcase name="eyeBreakRunsTwentySeconds" classname="io.github.sandeep12a7.feedfree.CoverViewTest" time="0.216"/>
+  <testcase name="quoteOverReels" classname="io.github.sandeep12a7.feedfree.CoverViewTest" time="0.692"/>
+  <testcase name="challengeCountsAWinThenMovesOn" classname="io.github.sandeep12a7.feedfree.CoverViewTest" time="0.506"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
