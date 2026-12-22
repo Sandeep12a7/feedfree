@@ -37,7 +37,7 @@ class CoverView(context: Context, private val actions: CoverActions) : FrameLayo
     private fun dp(v: Float) = (v * density).toInt()
 
     private val aura = AuraView(context)
-    private val tag = chip()
+    private val kindChip = chip()
     private val status = TextView(context).apply {
         setTextColor(Color.argb(235, 255, 255, 255))
         textSize = 13f
@@ -94,7 +94,7 @@ class CoverView(context: Context, private val actions: CoverActions) : FrameLayo
         val top = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(tag, LinearLayout.LayoutParams(WRAP, WRAP))
+            addView(kindChip, LinearLayout.LayoutParams(WRAP, WRAP))
             addView(status, LinearLayout.LayoutParams(0, WRAP, 1f).apply { marginStart = dp(12f) })
         }
         val middle = LinearLayout(context).apply {
@@ -153,7 +153,7 @@ class CoverView(context: Context, private val actions: CoverActions) : FrameLayo
         val card = next.card
         aura.motion = next.motion
         aura.setColors(Palette.of(card.kind))
-        tag.text = Palette.tag(card.kind, Cards.isOwnLine(card))
+        kindChip.text = Palette.tag(card.kind, Cards.isOwnLine(card))
         status.text = next.statusChip
         headline.text = next.headline
         text.text = card.text
