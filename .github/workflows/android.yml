@@ -1,20 +1,44 @@
 # Builds and tests FeedFree for Android on GitHub, so nothing depends on a
 # personal computer. The installable APK and pictures of every screen are
-# attached to each run as artifacts.
+# attached to each run as artifacts. The extension's Node tests run in a
+# separate job at the same time.
 name: Android
 
 on:
   push:
     branches: [main]
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "extension/**", ".github/workflows/android.yml"]
   pull_request:
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "extension/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: extension
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Extension tests
+        run: npm test
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -29,8 +53,24 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      # Reuse the SDK packages from an earlier run when the cache has them.
+      # The runner image usually has them already, so this mostly saves the
+      # download on images that don't.
+      - name: Cache the Android SDK
+        id: sdk-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.ANDROID_HOME }}/platforms/android-36
+            ${{ env.ANDROID_HOME }}/build-tools/36.0.0
+          key: android-sdk-${{ runner.os }}-platforms-android-36-build-tools-36.0.0
+
       - name: Android 16 SDK
         run: |
+          if [ -d "$ANDROID_HOME/platforms/android-36" ] && [ -d "$ANDROID_HOME/build-tools/36.0.0" ]; then
+            echo "Android 16 SDK already present."
+            exit 0
+          fi
           SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           [ -x "$SDKM" ] || SDKM="$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | tail -1)"
           yes | "$SDKM" --licenses > /dev/null || true

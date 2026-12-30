@@ -57,6 +57,9 @@ android {
         }
     }
     lint {
+        // There are no instrumented tests (src/androidTest), so lint skips the
+        // test sources instead of spending time analysing them.
+        ignoreTestSources = !file("src/androidTest").exists()
         warningsAsErrors = false
         abortOnError = true
         checkReleaseBuilds = true
